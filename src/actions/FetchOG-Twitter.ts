@@ -16,12 +16,16 @@ export const twitterWithAltsDomains = [
 	"twstalker.com",
 	"sotwe.com",
 	"x.com",
+	"twitter.com",
 ];
 
 export const twitterOpenGraphDomains = ["fxtwitter.com", "fixupx.com"];
 
 export function isTwitterLink(url: string): boolean {
-	return twitterWithAltsDomains.some((domain) => url.includes(domain));
+	const { hostname } = new URL(url);
+	return twitterWithAltsDomains.some(
+		(domain) => hostname === domain || hostname.endsWith(`.${domain}`),
+	);
 }
 
 /** Fetches Twitter/X metadata from open graph proxy mirror hosts */
