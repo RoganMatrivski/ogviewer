@@ -1,9 +1,10 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import OGCardClient from "@/components/OGCardClient";
+import PageSizeSelect from "@/components/PageSizeSelect";
 import { Pagination } from "@/components/pagination";
 import UrlsDialog from "@/components/UrlsDialog";
 
-const itemsPerPage = 12;
+const pageSizes = [20, 50, 100, 200];
 
 export default async function ListLinePerUrl({
     searchParams,
@@ -86,7 +87,16 @@ export default async function ListLinePerUrl({
         : list;
 
     const parsedPage = Number.parseInt(qGetter("page") ?? "", 10);
-    const page = Number.isNaN(parsedPage) ? 1 : Math.max(parsedPage, 1);
+    const itemsPerPage =
+        pageSizes.find((size) => String(size) === qGetter("size")) ??
+        pageSizes[0];
+    const totalPages = Math.max(
+        Math.ceil(filteredList.length / itemsPerPage),
+        1,
+    );
+    const page = Number.isNaN(parsedPage)
+        ? 1
+        : Math.min(Math.max(parsedPage, 1), totalPages);
 
     const start = (page - 1) * itemsPerPage;
     const end = start + itemsPerPage;
@@ -218,20 +228,38 @@ export default async function ListLinePerUrl({
                         )}
                     </div>
 
-                    {/* Row 2: pagination + result count + URLs button */}
-                    <div className="flex items-center justify-between gap-2">
-                        <Pagination
-                            currentPage={page}
-                            itemsPerPage={itemsPerPage}
-                            totalItemCount={filteredList.length}
-                            pageLinkGet={(p) => newPageURLBuilder(p)}
-                        />
+                    {/* Row 2: pagination + page jump + result count + page size + URLs button */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Pagination
+                                currentPage={page}
+                                itemsPerPage={itemsPerPage}
+                                totalItemCount={filteredList.length}
+                                pageLinkGet={(p) => newPageURLBuilder(p)}
+                            />
+                            {/* Starts empty so a new list, filter or size goes back to page 1 */}
+                            {totalPages > 1 && (
+                                <input
+                                    type="number"
+                                    name="page"
+                                    min={1}
+                                    max={totalPages}
+                                    placeholder="Go to page"
+                                    aria-label={`Go to page, 1 to ${totalPages}`}
+                                    className="w-32 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                />
+                            )}
+                        </div>
                         <div className="flex items-center gap-4">
                             {filterQuery && (
                                 <span className="shrink-0 text-sm text-muted-foreground">
                                     {filteredList.length} / {list.length} URLs
                                 </span>
                             )}
+                            <PageSizeSelect
+                                sizes={pageSizes}
+                                value={itemsPerPage}
+                            />
                             <UrlsDialog />
                         </div>
                     </div>

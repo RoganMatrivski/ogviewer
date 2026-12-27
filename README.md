@@ -12,7 +12,8 @@ file's URL. The same page can be linked to directly:
 | ---------------- | --------------------------------------------------------- |
 | `list` (`file`)  | URL of the text file                                      |
 | `filter`         | Only show links containing this text, ignoring case       |
-| `page`           | Page number, 12 cards per page                            |
+| `size`           | Cards per page: 20 (default), 50, 100 or 200              |
+| `page`           | Page number                                               |
 
 If the file's URL contains a date such as `2026-10-28` or `2026-10`, arrows
 appear that go to the previous and next day or month.
