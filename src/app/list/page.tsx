@@ -1,6 +1,5 @@
-import { Suspense } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import OGCard from "@/components/OGCard";
+import OGCardClient from "@/components/OGCardClient";
 import { Pagination } from "@/components/pagination";
 import UrlsDialog from "@/components/UrlsDialog";
 
@@ -246,13 +245,11 @@ export default async function ListLinePerUrl({
             ) : (
                 <div className="grid gap-4 lg:grid-cols-4 sm:grid-cols-2">
                     {items.map((x, idx) => (
-                        <Suspense
+                        <OGCardClient
                             // biome-ignore lint/suspicious/noArrayIndexKey: a list can contain the same URL twice
                             key={`${page}-${idx}-${x}`}
-                            fallback={<OGCard.Loading />}
-                        >
-                            <OGCard.Wrapper url={x} />
-                        </Suspense>
+                            url={x}
+                        />
                     ))}
                 </div>
             )}

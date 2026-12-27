@@ -5,3 +5,5 @@ export interface OGMeta {
 	url: string | null | undefined;
 	video: string | null | undefined;
 }
+
+export type OGResult = { meta: OGMeta } | { error: string };

@@ -1,8 +1,5 @@
-"use server";
-
 import { AlertTriangle } from "lucide-react";
 import Image from "next/image";
-import getOG from "@/actions/FetchOG";
 import type { OGMeta } from "@/types/OpenGraph";
 import OGCardAddButton from "./OGCardAddButton";
 import OGCardContent from "./OGCardContent";
@@ -21,7 +18,7 @@ type OGCardProps = {
 	link?: string;
 };
 
-export default async function OGCard({ meta }: OGCardProps) {
+export default function OGCard({ meta }: OGCardProps) {
 	const preview = meta.image || meta.video || "";
 	return (
 		<Card className="py-0 pb-6 overflow-hidden w-min-60 h-full bg-white text-black dark:bg-gray-900 dark:text-white">
@@ -121,60 +118,6 @@ OGCard.Error = ({
 			</CardFooter>
 		</Card>
 	);
-};
-
-function ImageUrlToMeta(url: string) {
-	const title = url.split("/").at(-1) || "Image";
-	return {
-		title,
-		image: url,
-		description: url,
-	};
-}
-
-async function checkImage(url: string) {
-	const res = await fetch(url);
-	const buff = await res.blob();
-
-	return buff.type.startsWith("image/");
-}
-
-OGCard.Wrapper = async ({ url }: { url: string }) => {
-	try {
-		const og = await getOG(url);
-		if (!og || !og.title) {
-			// If url is an image, construct meta from img URL
-			if (
-				url.match(/\.(jpeg|jpg|gif|png)$/) != null ||
-				(await checkImage(url))
-			) {
-				const imgMeta = ImageUrlToMeta(url);
-				return <OGCard meta={{ ...imgMeta, url, video: null }} />;
-			}
-
-			// If OG data is missing or incomplete, show a specific error
-			return (
-				<OGCard.Error
-					message="No Open Graph data found for this URL."
-					url={url}
-				/>
-			);
-		}
-		return <OGCard meta={og} />;
-	} catch (error: any) {
-		// console.error("Failed to fetch OG metadata:", error);
-
-		let message = "Failed to load preview.";
-		if (error?.response?.status === 404) {
-			message = "Page not found (404).";
-		} else if (error?.response?.status === 403) {
-			message = "Access forbidden (403).";
-		} else if (error instanceof Error && error.message) {
-			message = `Error: ${error.message}`;
-		}
-
-		return <OGCard.Error message={message} url={url} />;
-	}
 };
 
 OGCard.Loading = () => (
