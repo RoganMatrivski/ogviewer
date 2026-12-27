@@ -19,11 +19,16 @@ export async function getOGFast(
 export async function getOG(url: string): Promise<OGMeta> {
   const host = new URL(url).hostname;
 
+  let target = url;
   let headers: HeadersInit = {};
 
   // Match on the domain only: other sites' links can contain the same word.
   await flow(host, async () => {
-    const res = await fetch(`https://${host}/age-gate`, {
+    // www. redirects to the bare domain, which turns this POST into a GET.
+    const bareHost = host.replace(/^www\./, "");
+    target = url.replace(host, bareHost);
+
+    const res = await fetch(`https://${bareHost}/age-gate`, {
       method: "POST",
     });
 
@@ -52,8 +57,8 @@ export async function getOG(url: string): Promise<OGMeta> {
     headers = cookieHeader ? { Cookie: cookieHeader } : {};
   });
 
-  console.log(`Fetching ${url} with ${JSON.stringify(headers)}`);
-  return getOGFast(url, headers);
+  console.log(`Fetching ${target} with ${JSON.stringify(headers)}`);
+  return getOGFast(target, headers);
 }
 
 export default getOG;
