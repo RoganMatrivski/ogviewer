@@ -1,8 +1,15 @@
 "use server";
 
+import fetchRetry from "fetch-retry";
 import type { OGMeta } from "@/types/OpenGraph";
 import { getOGFast as fetchOGFast } from "./FetchOG-Fast";
 import flow from "./Flowpick";
+
+const fetchGate = fetchRetry(global.fetch);
+
+// Age gates limit how often they can be asked, so all cards share one anonymous pass.
+const GATE_PASS_MS = 10 * 60 * 1000;
+let gatePass: { host: string; cookie: string; expires: number } | null = null;
 
 export async function getOGFast(
   url: string,
@@ -28,8 +35,16 @@ export async function getOG(url: string): Promise<OGMeta> {
     const bareHost = host.replace(/^www\./, "");
     target = url.replace(host, bareHost);
 
-    const res = await fetch(`https://${bareHost}/age-gate`, {
+    if (gatePass?.host === bareHost && gatePass.expires > Date.now()) {
+      headers = { Cookie: gatePass.cookie };
+      return;
+    }
+
+    const res = await fetchGate(`https://${bareHost}/age-gate`, {
       method: "POST",
+      retries: 4,
+      retryOn: [429],
+      retryDelay: () => 2000 + Math.random() * 1000,
     });
 
     if (!res.headers.get("content-type")?.includes("json")) {
@@ -54,7 +69,14 @@ export async function getOG(url: string): Promise<OGMeta> {
       .filter(Boolean)
       .join("; ");
 
-    headers = cookieHeader ? { Cookie: cookieHeader } : {};
+    if (cookieHeader) {
+      headers = { Cookie: cookieHeader };
+      gatePass = {
+        host: bareHost,
+        cookie: cookieHeader,
+        expires: Date.now() + GATE_PASS_MS,
+      };
+    }
   });
 
   console.log(`Fetching ${target} with ${JSON.stringify(headers)}`);
