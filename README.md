@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ogviewer
 
-## Getting Started
+Shows Open Graph preview cards for a list of links. Built with Next.js and
+deployed to Cloudflare Workers through OpenNext.
 
-First, run the development server:
+## Usage
 
-```bash
+Host a plain text file with one URL per line, then open `/list` and paste the
+file's URL. The same page can be linked to directly:
+
+| Query parameter  | Meaning                                                   |
+| ---------------- | --------------------------------------------------------- |
+| `list` (`file`)  | URL of the text file                                      |
+| `filter`         | Only show links containing this text, ignoring case       |
+| `page`           | Page number, 12 cards per page                            |
+
+If the file's URL contains a date such as `2026-10-28` or `2026-10`, arrows
+appear that go to the previous and next day or month.
+
+Twitter/X links are fetched through fxtwitter.com and fixupx.com.
+
+## Development
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000/list>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`node_modules` contains binaries for one platform. If you switch between
+Windows and Linux in the same folder, run `npm ci` again. The devcontainer keeps
+its own copy in a Docker volume.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command              | What it does                                         |
+| -------------------- | ---------------------------------------------------- |
+| `npm run lint`       | Lint `src` with Biome                                |
+| `npm run build`      | Production Next.js build                             |
+| `npm run preview`    | Build the Worker and run it locally                  |
+| `npm run deploy`     | Build the Worker and deploy it to Cloudflare         |
+| `npm run cf-typegen` | Regenerate `cloudflare-env.d.ts` from `wrangler.toml` |
 
-## Learn More
+The Worker's settings, including its domain, are in `wrangler.toml`. There is
+also a `Dockerfile` and `docker-compose.yml` for running it as a Node server.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pushes to `master` are built and deployed by Cloudflare Workers Builds.
