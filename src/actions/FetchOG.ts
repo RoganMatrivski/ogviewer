@@ -1,11 +1,8 @@
 "use server";
 
-import fetchRetry from "fetch-retry";
 import type { OGMeta } from "@/types/OpenGraph";
 import { getOGFast as fetchOGFast } from "./FetchOG-Fast";
 import flow from "./Flowpick";
-
-const fetchGate = fetchRetry(global.fetch);
 
 // Age gates limit how often they can be asked, so all cards share one anonymous pass.
 const GATE_PASS_MS = 10 * 60 * 1000;
@@ -35,17 +32,19 @@ export async function getOG(url: string): Promise<OGMeta> {
     const bareHost = host.replace(/^www\./, "");
     target = url.replace(host, bareHost);
 
-    if (gatePass?.host === bareHost && gatePass.expires > Date.now()) {
-      headers = { Cookie: gatePass.cookie };
-      return;
+    let res: Response;
+    for (let attempt = 1; ; attempt++) {
+      // Checked before every try: another card may have got the pass meanwhile.
+      if (gatePass?.host === bareHost && gatePass.expires > Date.now()) {
+        headers = { Cookie: gatePass.cookie };
+        return;
+      }
+      res = await fetch(`https://${bareHost}/age-gate`, { method: "POST" });
+      if (res.status !== 429 || attempt === 5) break;
+      await new Promise((resolve) =>
+        setTimeout(resolve, 2000 + Math.random() * 1000),
+      );
     }
-
-    const res = await fetchGate(`https://${bareHost}/age-gate`, {
-      method: "POST",
-      retries: 4,
-      retryOn: [429],
-      retryDelay: () => 2000 + Math.random() * 1000,
-    });
 
     if (!res.headers.get("content-type")?.includes("json")) {
       throw new Error(`Age gate returned ${res.status} without JSON`);
