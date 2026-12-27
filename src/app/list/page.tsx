@@ -247,6 +247,7 @@ export default async function ListLinePerUrl({
                 <div className="grid gap-4 lg:grid-cols-4 sm:grid-cols-2">
                     {items.map((x, idx) => (
                         <Suspense
+                            // biome-ignore lint/suspicious/noArrayIndexKey: a list can contain the same URL twice
                             key={`${page}-${idx}-${x}`}
                             fallback={<OGCard.Loading />}
                         >
