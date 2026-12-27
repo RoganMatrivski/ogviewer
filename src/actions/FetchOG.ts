@@ -14,7 +14,7 @@ export async function getOGFast(
 
 /**
  * Main OpenGraph fetcher Server Action.
- * Tries fast HTTP fetch first; if title or image is missing, falls back to Puppeteer browser rendering.
+ * Passes the age gate first for URLs that need it, then does a plain HTTP fetch.
  */
 export async function getOG(url: string): Promise<OGMeta> {
   const host = new URL(url).hostname;

@@ -174,8 +174,6 @@ export default async function ListLinePerUrl({
 
     return (
         <div className="container mx-auto px-4 pb-4">
-            {/* <ModeToggle /> */}
-
             {/* Top controls: file input + filter + pagination - STICKY */}
             <div className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 pt-4 pb-4 mb-4 border-b">
                 <form method="GET" action="/list" className="space-y-2">
