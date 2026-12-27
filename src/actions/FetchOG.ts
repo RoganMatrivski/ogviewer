@@ -21,10 +21,15 @@ export async function getOG(url: string): Promise<OGMeta> {
 
   let headers: HeadersInit = {};
 
-  await flow(url, async (_url: string) => {
+  // Match on the domain only: other sites' links can contain the same word.
+  await flow(host, async () => {
     const res = await fetch(`https://${host}/age-gate`, {
       method: "POST",
     });
+
+    if (!res.headers.get("content-type")?.includes("json")) {
+      throw new Error(`Age gate returned ${res.status} without JSON`);
+    }
 
     type AgeGateResponse = {
       blocked: boolean,
